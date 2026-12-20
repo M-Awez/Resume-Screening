@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoleLens — Resume analyzer</title>
+<style>
+:root{color-scheme:dark;--orange:#ff784b;--text:#f7f6f4;--muted:#aaaab6;--border:#303039;--card:#19191f}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:#101014;font:15px/1.5 Arial,sans-serif}button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none;padding:0;font-weight:600}button:focus-visible,textarea:focus{outline:2px solid var(--orange);outline-offset:3px}button:hover{color:#ff986c}svg{display:block;flex-shrink:0}[hidden]{display:none!important}
+header{border-bottom:1px solid #28282f;background:#131317}nav,main,footer{width:min(1110px,91%);margin:auto}nav,footer,.row,.logo,.mini,.tab,.primary,.item,.label,.local{display:flex;align-items:center;gap:10px}nav{height:76px;gap:35px;font-size:14px}nav>button{height:100%;color:#b4b3be}.logo{font-size:24px;letter-spacing:-1px;font-weight:750;margin-right:18px}.logo b{color:var(--orange)}.current{color:var(--orange);border-bottom:2px solid}.local{margin-left:auto;font-size:13px;color:#c2c1cb}.local i{width:7px;height:7px;background:#72e5ae;box-shadow:0 0 11px #72e5ae77;border-radius:50%}
+.hero{height:271px;position:relative;display:flex;align-items:center;isolation:isolate}.art{position:absolute;right:-3%;width:55%;height:100%;z-index:-1;background:radial-gradient(ellipse closest-side at 56% 53%,#52251980,transparent)}canvas{width:100%;height:100%}.label{font:600 11px monospace;letter-spacing:2px;color:#ff9368}.label:before{content:'';width:27px;height:2px;background:var(--orange)}h1{font-size:clamp(48px,5.3vw,76px);line-height:1.06;letter-spacing:-.062em;margin:16px 0 13px;font-weight:650}h1 span{color:var(--orange)}p{color:var(--muted);margin:0;line-height:1.6}.hero p{max-width:475px;font-size:17px}
+.grid{display:grid;grid-template-columns:1.52fr 1fr;gap:22px}section,aside,dialog{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:0 14px 38px #0001}h2{margin:0;letter-spacing:-.65px;font-size:22px}.row,footer{justify-content:space-between}.mini{color:#ff926c;font-size:14px;gap:7px}.tabs{display:flex;padding:4px;background:#101014;border-radius:11px;margin:21px 0 17px}.tab{width:50%;height:41px;justify-content:center;gap:9px;color:#acacb8;font-size:14px}.tab[aria-pressed=true]{background:#2a2a33;color:white;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff12}.tab[aria-pressed=true] svg{color:var(--orange)}
+#drop,textarea{display:flex;width:100%;height:214px;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1.5px dashed #655047;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#34231e55,transparent 78%),#16161b;padding:18px;overflow-wrap:anywhere}#drop:hover,#drop.over{border-color:var(--orange);background-color:#281e1d;color:white}#drop svg{height:53px;width:53px;background:#39251f;border:1px solid #603627;color:var(--orange);padding:12px;border-radius:16px;margin-bottom:8px}#filename{font-size:17px;letter-spacing:-.35px}#browse{font-size:14px;color:#ff9169}small,footer{font-size:13px;color:var(--muted)}textarea{resize:vertical;border-style:solid;font-size:15px;line-height:1.55}.primary{width:100%;justify-content:center;height:53px;color:#22110a;font-size:16px;border-radius:12px;background:linear-gradient(105deg,#ff9361,#ff6a37);margin-top:19px;box-shadow:inset 0 1px #ffb293,0 6px 20px #ff642310;transition:.2s}.primary:hover{color:#180b04;transform:translateY(-2px);filter:brightness(1.08)}.primary:disabled{opacity:.6;cursor:progress}.badge{font:12px monospace;background:#33251f;color:#ff9b74;border:1px solid #503228;padding:4px 9px;border-radius:7px}#list{margin-top:14px}.item{gap:13px;min-height:46px;font-size:14px;font-weight:550}.item+.item{border-top:1px solid #27272e}.item svg{padding:6px;width:30px;height:30px;border-radius:8px;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}.item:after{content:attr(data-n);margin-left:auto;color:#858593;font:11px monospace}footer{padding:25px 0 29px}footer button{font-weight:400;color:#c1bfc9}dialog{max-width:min(465px,90vw);color:white}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}dialog p{margin-top:18px}#error{color:#ff987b;margin:10px 0 0;font-size:14px}#error:empty{display:none}#title{font-size:33px;line-height:1.1;letter-spacing:-1.3px;margin:19px 0 12px;color:#ff895a}#result p{font-size:14px}hr{border:none;border-top:1px solid var(--border);margin:20px 0}#terms{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}#terms span{max-width:100%;overflow-wrap:anywhere;font-size:13px;padding:4px 9px;background:#2b2b34;border-radius:7px}#stats{font:13px monospace;color:#d7d6e0;margin-top:12px}
+@media(max-width:870px){.grid{grid-template-columns:1fr}.hero{height:233px}.hero p{max-width:57%;font-size:15px}.art{width:46%}#list{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.item:after{display:none}.local{display:none}nav{gap:20px}.logo{margin-right:auto}}
+@media(max-width:610px){.current{display:none}.hero{height:auto;padding:32px 0 27px}.art{width:45%;height:115px;top:4px;opacity:.76}.hero p{max-width:94%;font-size:15px}h1{font-size:44px;max-width:50%;margin:14px 0}.label{font-size:10px;letter-spacing:1px}.hero .label:before{display:none}nav{height:65px}section,aside{padding:19px}h2{font-size:19px}.mini,.tab{font-size:13px}.item{font-size:12px;gap:6px}.item svg{width:26px;height:26px;padding:5px}#list{gap:0 6px}footer{font-size:11px}#filename{font-size:15px}.tabs{margin-top:16px}.grid{gap:16px}}
+
+.grid{align-items:start;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+#result{overflow-wrap:anywhere}.person{display:flex;align-items:center;gap:15px;margin:20px 0}
+#initials{display:grid;place-items:center;flex-shrink:0;width:52px;height:52px;border-radius:16px;background:#40291f;color:#ffaa83;font-size:21px;font-weight:bold}
+#personName{line-height:1.25;font-size:23px}#title{font-size:27px;margin:5px 0 18px}.contact{display:grid;grid-template-columns:60px 1fr;gap:8px;font-size:14px}.contact dt{color:#abaaba}.contact dd{margin:0}.contact dd,.person>div{min-width:0}.skillcount{color:var(--orange);font-size:13px}#terms span{background:#262d2c;color:#a7e3ce;border:1px solid #344941}#result small{display:block;margin-top:5px}
+@media(max-width:870px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.github-link{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid #41414b;color:#f7f6f4;background:#202027;transition:color .2s,border-color .2s,background .2s}
+.github-link:hover,.github-link:focus-visible{color:var(--orange);border-color:var(--orange);background:#37231c}
+.github-link:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:450px){nav{gap:10px}.logo{font-size:21px;gap:6px}nav>button{font-size:12px}.github-link{width:38px;height:38px}}
+</style></head>
+<body>
+<header><nav><div class="logo"><svg width="37" height="37" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#ff784b"/><g fill="none" stroke="#23130e" stroke-width="3" stroke-linecap="round"><circle cx="16" cy="16" r="8"/><path d="m22 22 6 6M13 16l2 2 4-4"/></g></svg><span>Role<b>Lens</b></span></div><button class="current" onclick="resetAll()">Analyzer</button><button onclick="showInfo()">How it works</button><div class="local"><i></i>{{ "Setup required" if setup_error else "Local model connected" }}</div>
+<a class="github-link" href="https://github.com/M-Awez/Resume-Screening" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub (opens in a new tab)" title="View on GitHub"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg></a></nav></header>
+<main><div class="hero"><div><div class="label">AI RESUME SCREENING</div><h1>Resume <span>analyzer</span></h1><p>Extract contact details and skills from a resume and predict its closest match across eight tech roles.</p></div><div class="art"><canvas aria-hidden="true"></canvas></div></div>
+{% if setup_error %}
+<section style="margin-bottom:20px;border-color:#824732" role="alert"><h2>Connect your trained model</h2>
+<p style="color:#ffa886;margin:8px 0">{{ setup_error }}</p>
+<p>Keep model.pkl and scale.pkl beside app.py. To recover the vectorizer and labels, run <code>python app.py --prepare</code> in your training folder, then restart Flask and refresh.</p></section>
+{% endif %}
+<div class="grid"><section><div class="row"><h2>Your resume</h2><button class="mini" id="sample"><i data-icon="spark"></i>Try a sample</button></div>
+<div class="tabs"><button class="tab" id="upload" aria-pressed="true"><i data-icon="upload"></i>Upload file</button><button class="tab" id="paste" aria-pressed="false"><i data-icon="text"></i>Paste text</button></div>
+<input type="file" id="file" accept=".pdf,.docx,.txt" hidden><button id="drop"><i data-icon="cloud"></i><span id="filename">Drag and drop your resume</span><span id="browse">Browse files</span><small>PDF, DOCX or TXT · Up to 5 MB</small></button>
+<textarea id="resume" hidden maxlength="120000" aria-label="Resume text" placeholder="Paste your resume, including your skills, projects and experience…"></textarea>
+<div role="alert" id="error"></div><button class="primary" id="analyze"><span id="action">Analyze resume</span><i data-icon="arrow"></i></button></section>
+<aside><div id="catalog"><div class="row"><h2>Supported roles</h2><span class="badge">08 roles</span></div><div id="list"></div></div>
+<div hidden id="result" aria-live="polite">
+<div class="row"><div class="label">RESUME PROFILE</div><button class="mini" onclick="resetAll()">Clear</button></div>
+<div class="person"><div id="initials" aria-hidden="true"></div><div><small>Candidate name</small><h2 id="personName"></h2></div></div>
+<dl class="contact"><dt>Email</dt><dd id="email"></dd><dt>Phone</dt><dd id="phone"></dd></dl><hr>
+<small>Predicted category</small><h2 id="title"></h2>
+<div class="row"><b>Skills found</b><span id="skillCount" class="skillcount"></span></div><div id="terms"></div>
+<small>Verify the extracted details against the resume. The category is a model prediction.</small><hr>
+<button class="mini" onclick="resetAll()">Analyze another resume →</button></div></aside></div></main>
+<footer><span>RoleLens &nbsp;·&nbsp; Built by Mohammed Awez</span><button onclick="showInfo()">About the model</button></footer>
+<dialog id="info"><div class="row"><h2>How it works</h2><button style="font-size:24px" aria-label="Close" onclick="document.querySelector('dialog').close()">×</button></div><p>Choose a text-based PDF, DOCX or UTF-8 TXT file, or paste your experience. For scanned resumes, use OCR first.</p><p>Flask reads the original text locally. It looks for a name near the top, contact patterns and known skill names. The app cleans it, applies your fitted TF-IDF vectorizer and scaler, then uses Gaussian Naive Bayes to predict a role. SMOTE is used during training only.</p><p>The model always chooses from eight categories. Review its suggestion yourself, especially for careers outside this list. The app keeps no resume history.</p><button class="primary" onclick="document.querySelector('dialog').close()">Got it</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const icons={shield:"M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6",spark:"M10 4Q10 12 2 13Q10 13 10 22Q11 13 19 13Q10 12 10 4M19 2v6m-3-3h6",upload:"M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6",cloud:"M6 17a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8M12 22V10m-4 4 4-4 4 4",text:"M4 7V4h16v3M12 4v16m-4 0h8",arrow:"M3 12h17m-6-6 6 6-6 6",chart:"M4 20V12m7 8V4m7 16V8",code:"m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18",chip:"M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",db:"M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0",coffee:"M3 8h14v6q0 5-7 5t-7-5ZM17 10q8 0 2 5h-2M6 2l1 3m4-3 1 3M2 22h17",loop:"M12 12C-2-7-2 31 12 12S26 31 12 12"};
+const svg=k=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
+document.querySelectorAll('i').forEach(i=>i.outerHTML=svg(i.dataset.icon));
+const roles=[
+['AI Engineer','chip','#ad95ff','Builds and deploys machine learning systems.'],
+['Cyber Security','shield','#62d9b2','Protects networks and applications from threats.'],
+['Data Analyst','chart','#82beff','Uses queries, dashboards and reports to explain business trends.'],
+['Data Science','db','#e794ca','Builds statistical models and evaluates predictions.'],
+['DevOps','loop','#75ccff','Automates infrastructure, releases and monitoring.'],
+['GenAI Engineer','spark','#ffb067','Builds applications with language models and retrieval systems.'],
+['Java Full Stack','coffee','#ff9276','Develops Java services and web interfaces.'],
+['Python Full Stack','code','#7fd9bc','Builds Python web applications, APIs and user interfaces.']];
+for(const [name,key,color] of roles)$('list').innerHTML+='<div class="item" data-n="0'+(roles.findIndex(r=>r[0]===name)+1)+'" style="--c:'+color+';--bg:'+color+'13">'+svg(key)+name+'</div>';
+let selected,typing=false,revision=0;
+function clearResult(){
+ revision++;$('action').textContent='Analyze resume'; $('result').hidden=true;for(const key of ['email','phone','personName','initials','title','terms','skillCount'])$(key).textContent='';$('catalog').hidden=false;$('error').textContent='';$('analyze').disabled=false
+}
+function mode(t){
+ typing=t;clearResult();$('drop').hidden=t;$('resume').hidden=!t;
+ $('upload').setAttribute('aria-pressed',!t);$('paste').setAttribute('aria-pressed',t);if(t)$('resume').focus()
+}
+function resetAll(){
+ selected=null;$('file').value='';$('resume').value='';$('filename').textContent='Drag and drop your resume';$('browse').textContent='Browse files';mode(false);$('upload').focus()
+}
+$('paste').onclick=()=>mode(true);$('upload').onclick=()=>mode(false);
+$('resume').oninput=clearResult;
+$('sample').onclick=()=>{mode(true);$('resume').value="Asha Rao\nasha.rao@example.com | +1 202-555-0143\nData Analyst\nBuilt Power BI dashboards to track sales and customer retention. Used SQL queries, Excel pivot tables and Tableau for reporting, data cleaning, visualization and business intelligence. Presented monthly KPIs and actionable insights to management."};
+function choose(f){
+ if(!f)return;
+ resetAll();
+ if(!/\.(txt|pdf|docx)$/i.test(f.name)||f.size>5242880||!f.size){$('error').textContent='Select a nonempty PDF, DOCX or TXT file up to 5 MB.';return}
+ selected=f;$('filename').textContent=f.name.length>48?f.name.slice(0,36)+'…'+f.name.slice(-9):f.name;$('browse').textContent='Change file'
+}
+const drop=$('drop');
+drop.onclick=()=>$('file').click();$('file').onchange=e=>choose(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');choose(e.dataTransfer.files[0])};
+function showInfo(){$('info').showModal()}
+$('analyze').onclick=async()=>{
+ clearResult();const current=revision;
+ if(typing?!$('resume').value.trim():!selected){$('error').textContent=typing?'Paste some resume text first.':'Choose a file or select Paste text.';return}
+ const data=new FormData();
+ if(typing)data.append('text',$('resume').value);else data.append('resume',selected);
+ $('action').textContent='Analyzing…';$('analyze').disabled=true;
+ try{
+ const response=await fetch('/predict',{method:'POST',body:data});
+ const out=await response.json();
+ if(current!==revision)return;
+ if(!response.ok){$('error').textContent=out.error;return}
+ const item=roles.find(r=>r[0].toLowerCase()===out.category.trim().toLowerCase());
+ $('title').textContent=item?item[0]:out.category;
+ $('personName').textContent=out.name||'Not found';
+ $('initials').textContent=out.name?out.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():'?';
+ $('email').textContent=out.email||'Not found';
+ $('phone').textContent=out.phone||'Not found';
+ $('skillCount').textContent=out.skills.length+' detected';
+ $('terms').replaceChildren(...out.skills.map(t=>{const node=document.createElement('span');node.textContent=t;return node}));
+ if(!out.skills.length)$('terms').textContent='No matching skills found.';
+ $('catalog').hidden=true;$('result').hidden=false;
+ if(innerWidth<=870)$('result').scrollIntoView({block:'center',behavior:'smooth'})
+ }catch(e){if(current===revision)$('error').textContent='Start app.py and open http://127.0.0.1:5000 in your browser.'}
+ finally{if(current===revision){$('analyze').disabled=false;$('action').textContent='Analyze resume'}}
+};
+// Draw a rotating, twisted ring of illuminated points.
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let last=-100;
+function frame(time){
+ if(!quiet.matches)requestAnimationFrame(frame);
+ if(time-last<50)return;last=time;
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=w*d;canvas.height=h*d}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.translate(w*.55,h*.51);
+ const k=Math.min(w/490,h/255),phase=time*.00028;
+ ctx.scale(k,k);ctx.rotate(-.26);
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<180;i++){
+ const u=i*Math.PI/90,t=3*u+phase,cu=Math.cos(u),su=Math.sin(u);
+ for(let j=0;j<48;j++){
+ const v=j*Math.PI/24,r=46+15*Math.cos(2*v+t),a=127+r*Math.cos(v)+11*Math.cos(t);
+ const z=r*Math.sin(v)+25*Math.sin(t),x=a*cu,y=a*su*.49+z*.79;
+ const light=(1+Math.cos(v+u+phase))*.5;
+ ctx.fillStyle='rgba(255,'+Math.round(69+60*light)+',32,'+(.16+.52*light)+')';
+ const size=1.1+light*1.15;
+ ctx.fillRect(x,y,size,size);
+ }}
+}
+requestAnimationFrame(frame);window.addEventListener('resize',()=>{if(quiet.matches)frame(performance.now()+100)});
+</script></body></html>

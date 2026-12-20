@@ -1,0 +1,2 @@
+To download mappinf file and tfidf:
+python app.py --prepare
